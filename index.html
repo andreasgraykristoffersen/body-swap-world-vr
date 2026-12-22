@@ -27,7 +27,8 @@
   <p>Change your head, arms, legs and more at the <b>Body Shop</b>, then check yourself out in the <b>Magic Mirror</b>. Spawn stuff, throw it, blow it up, go giant, fly around!</p>
   <p><b>Computer:</b> <kbd>WASD</kbd> walk · <kbd>Shift</kbd> run · <kbd>Space</kbd> jump/fly up · <kbd>C</kbd> fly down · mouse look<br>
   Click buttons · hold click on stuff to grab, let go to throw<br>
-  <kbd>1</kbd> ball <kbd>2</kbd> box <kbd>3</kbd> duck <kbd>4</kbd> balloon <kbd>B</kbd> boom <kbd>F</kbd> fly <kbd>R</kbd> random body</p>
+  <kbd>1</kbd> ball <kbd>2</kbd> box <kbd>3</kbd> duck <kbd>4</kbd> balloon <kbd>5</kbd> bomb <kbd>6</kbd> car <kbd>7</kbd> pizza<br>
+  <kbd>B</kbd> boom <kbd>F</kbd> fly <kbd>V</kbd> dance <kbd>R</kbd> random body</p>
   <p><b>VR:</b> left stick walk · right stick turn (and up/down when flying) · <b>trigger</b> press buttons / pull stuff · <b>grip</b> grab &amp; throw · <b>A</b> jump · <b>X</b> spawn ball</p>
   <div class="go">Click to play</div>
 </div></div>
@@ -157,15 +158,17 @@ stars.visible = false; scene.add(stars);
 
 // ---------- avatar parts ----------
 const PARTS = {
-  head: ['Normal', 'Cat', 'Robot', 'Alien', 'Pumpkin', 'Dino', 'Bunny'],
-  body: ['Normal', 'Chubby', 'Skinny', 'Robot', 'Ghost'],
-  arms: ['Normal', 'Long', 'Tentacle', 'Robot', 'Tiny', 'None'],
-  legs: ['Normal', 'Long', 'Spider', 'Wheel', 'Frog'],
-  extra: ['None', 'Wings', 'Tail', 'Horns', 'Crown', 'Jetpack'],
+  head: ['Normal', 'Cat', 'Robot', 'Alien', 'Pumpkin', 'Dino', 'Bunny', 'Skull', 'Bear', 'Frog', 'TV', 'Cyclops', 'Shark'],
+  body: ['Normal', 'Chubby', 'Skinny', 'Robot', 'Ghost', 'Muscle', 'Barrel', 'Snowman'],
+  arms: ['Normal', 'Long', 'Tentacle', 'Robot', 'Tiny', 'None', 'Crab', 'Muscle', 'Sword', 'Noodle'],
+  legs: ['Normal', 'Long', 'Spider', 'Wheel', 'Frog', 'Pogo', 'Peg', 'Tentacle', 'Chicken'],
+  extra: ['None', 'Wings', 'Tail', 'Horns', 'Crown', 'Jetpack', 'Cape', 'Dragon Wings', 'Backpack', 'Balloons', 'Shell'],
+  hat: ['None', 'Top Hat', 'Cowboy', 'Party', 'Halo', 'Antlers', 'Propeller', 'Chef'],
 };
 const COLORS = [0xffcc99, 0x8d5524, 0x55cc55, 0x3399ff, 0xff66cc, 0xaa55ff, 0xff4444, 0xffdd33, 0xeeeeee, 0x333333];
-const cfg = { head: 0, body: 0, arms: 0, legs: 0, extra: 0, color: 0 };
-const LEG_H = { Normal: 0.8, Long: 1.4, Spider: 0.55, Wheel: 0.55, Frog: 0.6 };
+const cfg = { head: 0, body: 0, arms: 0, legs: 0, extra: 0, hat: 0, color: 0 };
+const LEG_H = { Normal: 0.8, Long: 1.4, Spider: 0.55, Wheel: 0.55, Frog: 0.6, Pogo: 0.9, Peg: 0.8, Tentacle: 0.7, Chicken: 0.75 };
+const HEAD_TOP = { Alien: 0.06, Robot: -0.02, Dino: -0.05, TV: -0.03, Frog: -0.04, Skull: 0 };
 const metal = () => M(0x9aa4ad, { metalness: 0.7, roughness: 0.3 });
 
 function eyes(h, y, z, sep = 0.07, r = 0.045) {
@@ -233,8 +236,98 @@ function buildHead(type, skin, u) {
       part(BOX(0.06, 0.06, 0.02), M(0xffffff), 0, -0.1, -0.19, h);
       part(SPH(0.025, 8), M(0xff6699), 0, -0.03, -0.2, h);
       break; }
+    case 'Skull': {
+      const bone = M(0xf2efe6), blk = M(0x111111);
+      part(SPH(0.2, 20), bone, 0, 0.02, 0, h);
+      part(BOX(0.2, 0.1, 0.16), bone, 0, -0.14, -0.05, h);
+      for (const s of [-1, 1]) part(SPH(0.055, 12), blk, s * 0.075, 0.03, -0.155, h);
+      part(CONE(0.025, 0.05, 3), blk, 0, -0.05, -0.19, h).rotation.x = Math.PI;
+      for (let i = -2; i <= 2; i++) part(BOX(0.03, 0.04, 0.01), M(0xffffff), i * 0.035, -0.13, -0.135, h);
+      break; }
+    case 'Bear': {
+      part(SPH(0.2, 20), skin, 0, 0, 0, h);
+      for (const s of [-1, 1]) { part(SPH(0.07, 12), skin, s * 0.14, 0.16, 0, h); part(SPH(0.04, 10), M(0xffccaa), s * 0.14, 0.16, -0.04, h); }
+      part(SPH(0.09, 14), M(0xf0d8b0), 0, -0.06, -0.16, h).scale.z = 0.7;
+      part(SPH(0.03, 10), M(0x111111), 0, -0.03, -0.225, h);
+      eyes(h, 0.05, -0.17, 0.08, 0.035);
+      break; }
+    case 'Frog': {
+      part(SPH(0.2, 20), skin, 0, 0, 0, h).scale.set(1.2, 0.8, 1);
+      for (const s of [-1, 1]) {
+        part(SPH(0.08, 14), skin, s * 0.1, 0.13, -0.06, h);
+        part(SPH(0.06, 12), M(0xffffff), s * 0.1, 0.15, -0.1, h);
+        part(SPH(0.03, 10), M(0x111111), s * 0.1, 0.15, -0.155, h);
+      }
+      part(BOX(0.26, 0.015, 0.02), M(0x552222), 0, -0.05, -0.18, h);
+      part(SPH(0.04, 10), M(0xff6688), 0.05, -0.07, -0.19, h).scale.set(1, 0.4, 1);
+      break; }
+    case 'TV': {
+      part(BOX(0.42, 0.32, 0.3), M(0x5a4030), 0, 0, 0, h);
+      u.tv = part(BOX(0.34, 0.24, 0.01), GLOW(0x33ccff), 0, 0, -0.152, h);
+      for (const s of [-1, 1]) { part(BOX(0.05, 0.07, 0.01), M(0x111111), s * 0.07, 0.03, -0.16, h); limb([0, 0.16, 0], [s * 0.15, 0.38, 0], 0.008, metal(), h); }
+      part(BOX(0.12, 0.025, 0.01), M(0x111111), 0, -0.06, -0.16, h);
+      break; }
+    case 'Cyclops': {
+      part(SPH(0.2, 20), skin, 0, 0, 0, h);
+      part(SPH(0.09, 16), M(0xffffff), 0, 0.04, -0.13, h);
+      part(SPH(0.045, 12), M(0x3366ff), 0, 0.04, -0.205, h);
+      part(SPH(0.02, 8), M(0x000000), 0, 0.04, -0.245, h);
+      part(CONE(0.03, 0.1, 8), M(0xeeeecc), 0, 0.23, 0, h);
+      part(BOX(0.12, 0.02, 0.02), M(0x552222), 0, -0.1, -0.18, h);
+      break; }
+    case 'Shark': {
+      const g = M(0x7f8fa6);
+      part(SPH(0.2, 20), g, 0, 0, -0.02, h).scale.set(1, 0.9, 1.3);
+      part(SPH(0.15, 16), M(0xffffff), 0, -0.08, -0.05, h).scale.set(1, 0.6, 1.3);
+      const fin = part(CONE(0.08, 0.22, 4), g, 0, 0.25, 0.05, h); fin.scale.z = 0.3;
+      part(BOX(0.2, 0.035, 0.02), M(0x330000), 0, -0.08, -0.25, h);
+      for (let i = -3; i <= 3; i++) part(CONE(0.012, 0.03, 4), M(0xffffff), i * 0.028, -0.07, -0.255, h).rotation.x = Math.PI;
+      for (const s of [-1, 1]) part(SPH(0.03, 10), M(0x111111), s * 0.13, 0.04, -0.17, h);
+      break; }
   }
   return h;
+}
+
+function buildHat(type, u) {
+  const g = new THREE.Group();
+  switch (type) {
+    case 'Top Hat':
+      part(CYL(0.22, 0.22, 0.02, 24), M(0x111111), 0, 0.18, 0, g);
+      part(CYL(0.13, 0.13, 0.26, 20), M(0x111111), 0, 0.31, 0, g);
+      part(CYL(0.135, 0.135, 0.04, 20), M(0xcc2222), 0, 0.21, 0, g);
+      break;
+    case 'Cowboy':
+      part(CYL(0.3, 0.3, 0.02, 24), M(0x8b5a2b), 0, 0.17, 0, g);
+      part(CYL(0.12, 0.14, 0.15, 16), M(0x8b5a2b), 0, 0.25, 0, g);
+      break;
+    case 'Party': {
+      const c = part(CONE(0.11, 0.3, 16), M(pick(BRIGHT)), 0, 0.33, 0, g); c.rotation.z = 0.2;
+      part(SPH(0.04, 10), M(0xffffff), -0.06, 0.48, 0, g);
+      break; }
+    case 'Halo': {
+      const r = part(new THREE.TorusGeometry(0.15, 0.02, 8, 32), GLOW(0xffdd44), 0, 0.36, 0, g);
+      r.rotation.x = Math.PI / 2; u.halo = r; break; }
+    case 'Antlers': {
+      const b = M(0x8b5a2b);
+      for (const s of [-1, 1]) {
+        limb([s * 0.08, 0.15, 0], [s * 0.22, 0.42, 0], 0.018, b, g);
+        limb([s * 0.15, 0.28, 0], [s * 0.3, 0.32, -0.06], 0.014, b, g);
+        limb([s * 0.2, 0.38, 0], [s * 0.14, 0.52, -0.03], 0.012, b, g);
+      }
+      break; }
+    case 'Propeller': {
+      part(new THREE.SphereGeometry(0.208, 20, 10, 0, Math.PI * 2, 0, Math.PI * 0.42), M(0x3366ff), 0, 0.01, 0, g);
+      part(CYL(0.01, 0.01, 0.08, 6), M(0xffdd33), 0, 0.22, 0, g);
+      const p = new THREE.Group(); p.position.y = 0.26; g.add(p);
+      part(BOX(0.36, 0.01, 0.05), M(0xff3333), 0, 0, 0, p);
+      part(BOX(0.05, 0.01, 0.36), M(0x33cc33), 0, 0.002, 0, p);
+      u.prop = p; break; }
+    case 'Chef':
+      part(CYL(0.17, 0.17, 0.12, 20), M(0xffffff), 0, 0.22, 0, g);
+      part(SPH(0.2, 16), M(0xffffff), 0, 0.36, 0, g).scale.y = 0.7;
+      break;
+  }
+  return g;
 }
 
 function buildArm(type, s, skin, shirt, u) {
@@ -258,6 +351,31 @@ function buildArm(type, s, skin, shirt, u) {
       break; }
     case 'Tiny': part(CYL(0.04, 0.04, 0.18), skin, 0, -0.09, -0.03, a); part(SPH(0.05), skin, 0, -0.2, -0.06, a); break;
     case 'None': break;
+    case 'Crab': {
+      const red = M(0xff4422);
+      part(CYL(0.05, 0.045, 0.42), red, 0, -0.21, 0, a);
+      part(SPH(0.11, 14), red, 0, -0.5, 0, a).scale.set(0.8, 1, 0.6);
+      for (const k of [-1, 1]) part(BOX(0.045, 0.2, 0.06), red, k * 0.045, -0.66, 0, a).rotation.z = k * 0.3;
+      break; }
+    case 'Muscle':
+      part(SPH(0.11, 14), skin, 0, -0.15, 0, a).scale.set(1, 1.6, 1);
+      part(SPH(0.07, 12), skin, 0, -0.17, -0.07, a);
+      part(CYL(0.08, 0.06, 0.3), skin, 0, -0.42, 0, a);
+      part(SPH(0.09, 12), skin, 0, -0.6, 0, a);
+      break;
+    case 'Sword':
+      part(CYL(0.06, 0.055, 0.55), shirt, 0, -0.275, 0, a); part(SPH(0.07), skin, 0, -0.58, 0, a);
+      part(BOX(0.04, 0.012, 0.85), M(0xdde4ee, { metalness: 0.9, roughness: 0.15 }), 0, -0.58, -0.5, a);
+      part(BOX(0.22, 0.035, 0.04), M(0xffcc00, { metalness: 0.7 }), 0, -0.58, -0.08, a);
+      break;
+    case 'Noodle': {
+      const segs = [], ny = M(0xffe08a);
+      for (let i = 0; i < 18; i++) {
+        const m = part(SPH(0.04, 8), ny, 0, -i * 0.065, 0, a);
+        m.userData.bx = 0; m.userData.i = i; segs.push(m);
+      }
+      (u.tentacles ||= []).push(segs);
+      break; }
   }
   return a;
 }
@@ -292,6 +410,34 @@ function buildLeg(type, s, L, pants, skin, u, root) {
         u.wheel = w; u.noSwing = true;
       }
       break;
+    case 'Pogo':
+      if (s < 0) {
+        const mt = metal();
+        limb([0.12, 0.05, 0], [0.12, -L + 0.02, 0], 0.025, mt, g);
+        part(BOX(0.4, 0.04, 0.04), M(0x222222), 0.12, 0.05, -0.15, g);
+        for (let k = 0; k < 5; k++) part(new THREE.TorusGeometry(0.05, 0.012, 6, 16), M(0xdd3333), 0.12, -L + 0.12 + k * 0.04, 0, g).rotation.x = Math.PI / 2;
+        part(BOX(0.34, 0.03, 0.1), M(0x222222), 0.12, -L + 0.36, 0, g);
+        u.pogo = true; u.noSwing = true;
+      }
+      break;
+    case 'Peg':
+      if (s < 0) { part(CYL(0.075, 0.065, L), pants, 0, -L / 2, 0, g); part(BOX(0.13, 0.08, 0.22), shoe, 0, -L + 0.04, -0.04, g); }
+      else { part(CYL(0.075, 0.065, L * 0.45), pants, 0, -L * 0.225, 0, g); part(CYL(0.05, 0.03, L * 0.55), M(0x9b6b3b), 0, -L * 0.725, 0, g); }
+      break;
+    case 'Tentacle': {
+      const segs = [];
+      for (let i = 0; i < 10; i++) {
+        const m = part(SPH(0.085 - i * 0.004, 10), skin, s * Math.sin(i * 0.5) * 0.05, -i * L / 9, 0, g);
+        m.userData.bx = m.position.x; m.userData.i = i; segs.push(m);
+      }
+      (u.tentacles ||= []).push(segs); u.noSwing = true;
+      break; }
+    case 'Chicken': {
+      const o = M(0xffaa22);
+      part(SPH(0.11, 12), M(0xffffff), 0, -0.1, 0, g).scale.y = 1.4;
+      limb([0, -0.2, 0], [0, -L + 0.02, 0], 0.022, o, g);
+      for (const k of [-0.5, 0, 0.5]) limb([0, -L + 0.02, 0], [Math.sin(k) * 0.14, -L + 0.01, -Math.cos(k) * 0.14], 0.015, o, g);
+      break; }
   }
   return g;
 }
@@ -322,6 +468,24 @@ function buildAvatar(c, withHead) {
     case 'Ghost': {
       const gm = M(0xffffff, { transparent: true, opacity: 0.75 });
       part(CYL(0.24, 0.36, 0.7, 16), gm, 0, L + 0.3, 0, av); u.ghost = true; break; }
+    case 'Muscle':
+      part(BOX(0.58, 0.6, 0.28), skin, 0, L + 0.32, 0, av).scale.set(1, 1, 1);
+      for (const s of [-1, 1]) part(SPH(0.13, 12), skin, s * 0.13, L + 0.47, -0.1, av).scale.z = 0.5;
+      for (let r = 0; r < 3; r++) for (const s of [-1, 1]) part(BOX(0.1, 0.07, 0.03), skin, s * 0.06, L + 0.3 - r * 0.09, -0.14, av);
+      part(BOX(0.6, 0.12, 0.3), pants, 0, L + 0.04, 0, av);
+      sx = 0.38; break;
+    case 'Barrel': {
+      const wood = M(0x9b6b3b), ring = M(0x444444, { metalness: 0.6 });
+      part(CYL(0.3, 0.3, 0.68, 18), wood, 0, L + 0.3, 0, av);
+      for (const y of [0.08, 0.52]) part(CYL(0.31, 0.31, 0.04, 18), ring, 0, L + y, 0, av);
+      sx = 0.34; break; }
+    case 'Snowman': {
+      const sn = M(0xffffff, { roughness: 0.9 });
+      part(SPH(0.3, 18), sn, 0, L + 0.2, 0, av);
+      part(SPH(0.22, 18), sn, 0, L + 0.5, 0, av);
+      for (let i = 0; i < 3; i++) part(SPH(0.025, 8), M(0x111111), 0, L + 0.6 - i * 0.12, -0.21 - (i > 0 ? 0.06 : 0), av);
+      part(CYL(0.23, 0.23, 0.06, 16), M(0xcc2222), 0, L + 0.64, 0, av);
+      sx = 0.24; break; }
   }
   part(CYL(0.06, 0.06, 0.1, 8), skin, 0, L + 0.63, 0, av); // neck
   // arms
@@ -332,7 +496,10 @@ function buildAvatar(c, withHead) {
   }
   // head
   let head = null;
-  if (withHead) { head = buildHead(headT, skin, u); head.position.set(0, L + 0.86, 0); av.add(head); }
+  if (withHead) {
+    head = buildHead(headT, skin, u); head.position.set(0, L + 0.86, 0); av.add(head);
+    const hat = buildHat(PARTS.hat[c.hat], u); hat.position.y = HEAD_TOP[headT] || 0; head.add(hat);
+  }
   // extras
   switch (extraT) {
     case 'Wings': {
@@ -367,6 +534,38 @@ function buildAvatar(c, withHead) {
         f.rotation.x = Math.PI; u.flames.push(f);
       }
       break;
+    case 'Cape': {
+      const c = new THREE.Group(); c.position.set(0, L + 0.62, 0.15); av.add(c);
+      part(BOX(0.5, 0.95, 0.02), M(0xcc1133, { side: THREE.DoubleSide }), 0, -0.47, 0, c);
+      u.cape = c; break; }
+    case 'Dragon Wings': {
+      u.wings = [];
+      const dm = M(0x6a2c91, { side: THREE.DoubleSide });
+      for (const s of [-1, 1]) {
+        const w = new THREE.Group(); w.position.set(s * 0.08, L + 0.5, 0.15); av.add(w);
+        limb([0, 0, 0], [s * 0.9, 0.45, 0], 0.025, M(0x3a1550), w);
+        for (let k = 0; k < 3; k++) { const f = part(BOX(0.42, 0.55, 0.015), dm, s * (0.2 + k * 0.25), 0.05 - k * 0.04, 0, w); f.rotation.z = s * (0.5 - k * 0.25); }
+        part(CONE(0.03, 0.12, 6), M(0xffffff), s * 0.93, 0.5, 0, w).rotation.z = -s * 0.6;
+        u.wings.push(w);
+      }
+      break; }
+    case 'Backpack':
+      part(BOX(0.36, 0.42, 0.18), M(0x2a9d8f), 0, L + 0.32, 0.22, av);
+      part(BOX(0.28, 0.16, 0.06), M(0x21867a), 0, L + 0.2, 0.33, av);
+      break;
+    case 'Balloons': {
+      const b = new THREE.Group(); b.position.set(0, L + 0.5, 0.18); av.add(b);
+      [[-0.25, 1.3], [0, 1.5], [0.25, 1.35]].forEach(([x, y]) => {
+        limb([0, 0, 0], [x, y, 0.15], 0.004, M(0xffffff), b);
+        part(SPH(0.16, 14), M(pick(BRIGHT), { roughness: 0.2 }), x, y + 0.17, 0.15, b).scale.y = 1.2;
+      });
+      u.balloons = b; break; }
+    case 'Shell': {
+      const sh = part(SPH(0.36, 18), M(0x3d8b37), 0, L + 0.32, 0.16, av); sh.scale.set(1, 1.1, 0.55);
+      for (const [x, y] of [[0, 0.32], [-0.15, 0.45], [0.15, 0.45], [-0.15, 0.18], [0.15, 0.18]]) {
+        const sp = part(CYL(0.08, 0.08, 0.02, 6), M(0x6bbf59), x, L + y, 0.35, av); sp.rotation.x = Math.PI / 2;
+      }
+      break; }
   }
   return av;
 }
@@ -386,6 +585,18 @@ function animateAvatar(av, t, move, flying) {
   if (u.tentacles) for (const segs of u.tentacles) for (const m of segs) m.position.x = m.userData.bx + Math.sin(t * 4 + m.userData.i * 0.7) * 0.012 * m.userData.i;
   if (u.blink) u.blink.material.emissiveIntensity = Math.sin(t * 6) > 0 ? 2 : 0.2;
   if (u.blink2) u.blink2.material.emissiveIntensity = 1 + Math.sin(t * 3);
+  if (u.tv) { u.tv.material.color.setHSL((t * 0.2) % 1, 1, 0.5); u.tv.material.emissive.copy(u.tv.material.color); }
+  if (u.prop) u.prop.rotation.y += flying || move > 0.1 ? 0.6 : 0.1;
+  if (u.halo) u.halo.position.y = 0.36 + Math.sin(t * 2) * 0.02;
+  if (u.cape) u.cape.rotation.x = 0.08 + Math.min(move, 1.4) * 0.45 + Math.sin(t * 5) * 0.04 + (flying ? 0.6 : 0);
+  if (u.balloons) { u.balloons.rotation.z = Math.sin(t * 1.3) * 0.12; u.balloons.rotation.x = 0.15 + move * 0.2; }
+  if (u.pogo) av.position.y += Math.abs(Math.sin(t * 7)) * 0.18;
+  if (dancing) {
+    const d = Math.sin(t * 8);
+    u.armL.rotation.set(0, 0, -2.5 - d * 0.4); u.armR.rotation.set(0, 0, 2.5 - d * 0.4);
+    u.legL.rotation.x = d * 0.3; u.legR.rotation.x = -d * 0.3;
+    av.position.y += Math.abs(d) * 0.08;
+  }
 }
 
 // ---------- player avatar + mirror twin ----------
@@ -450,16 +661,17 @@ const hex = (n) => '#' + n.toString(16).padStart(6, '0');
 
 // Body Shop panel
 const bodyPanel = makePanel(-4.6, -0.6, 0.9, 1.4, 'BODY SHOP', '#ff4fa3');
-const cats = [['head', 'HEAD', '#ff7a59'], ['body', 'BODY', '#f5a623'], ['arms', 'ARMS', '#2ecc71'], ['legs', 'LEGS', '#3498db'], ['extra', 'EXTRA', '#9b59b6']];
+const cats = [['head', 'HEAD', '#ff7a59'], ['body', 'BODY', '#f5a623'], ['arms', 'ARMS', '#2ecc71'], ['legs', 'LEGS', '#3498db'], ['extra', 'EXTRA', '#9b59b6'], ['hat', 'HAT', '#e67e22']];
+const ROW = 0.29, BH = 0.24;
 cats.forEach(([k, name, col], i) => {
-  makeButton(bodyPanel, 0, 2.6 - i * 0.31, 1.3, 0.26, col, () => `${name}: ${PARTS[k][cfg[k]]}  ▶`, () => {
+  makeButton(bodyPanel, 0, 2.6 - i * ROW, 1.3, BH, col, () => `${name}: ${PARTS[k][cfg[k]]}  ▶`, () => {
     cfg[k] = (cfg[k] + 1) % PARTS[k].length; rebuild(); sfx('swap'); toast(`${name}: ${PARTS[k][cfg[k]]}!`);
   });
 });
-makeButton(bodyPanel, 0, 2.6 - 5 * 0.31, 1.3, 0.26, () => hex(COLORS[cfg.color]), () => 'COLOR  ▶', () => {
+makeButton(bodyPanel, 0, 2.6 - 6 * ROW, 1.3, BH, () => hex(COLORS[cfg.color]), () => 'COLOR  ▶', () => {
   cfg.color = (cfg.color + 1) % COLORS.length; rebuild(); sfx('swap');
 });
-makeButton(bodyPanel, 0, 2.6 - 6 * 0.31, 1.3, 0.26, '#e91e63', () => 'RANDOM BODY!', randomBody);
+makeButton(bodyPanel, 0, 2.6 - 7 * ROW, 1.3, BH, '#e91e63', () => 'RANDOM BODY!', randomBody);
 function randomBody() {
   for (const k in PARTS) cfg[k] = (Math.random() * PARTS[k].length) | 0;
   cfg.color = (Math.random() * COLORS.length) | 0;
@@ -469,11 +681,13 @@ function randomBody() {
 // Fun panel
 const G_MODES = [['Normal', 9.8], ['Moon', 1.6], ['Zero', 0]];
 const SIZE_MODES = [['Normal', 1], ['GIANT', 6], ['Tiny', 0.15]];
-let gIdx = 0, sizeIdx = 0, fly = false, night = false;
+let gIdx = 0, sizeIdx = 0, fly = false, night = false, dancing = false;
 const funPanel = makePanel(4.6, -0.6, -0.9, 2.0, 'DO ANYTHING!', '#20c997');
 const fun = [
   ['Ball', '#ff5252', () => spawn('ball')], ['Box', '#ffb300', () => spawn('box')],
   ['Duck', '#fdd835', () => spawn('duck')], ['Balloon', '#ec407a', () => spawn('balloon')],
+  ['Bomb', '#424242', () => spawn('bomb')], ['Car', '#e53935', () => spawn('car')],
+  ['Pizza', '#ff8f00', () => spawn('pizza')], [() => dancing ? 'Stop Dance' : 'Dance!', '#ab47bc', toggleDance],
   ['Ball Rain!', '#42a5f5', ballRain], ['BOOM!', '#ff3d00', boom],
   [() => `Gravity: ${G_MODES[gIdx][0]}`, '#7e57c2', () => { gIdx = (gIdx + 1) % 3; toast(`GRAVITY: ${G_MODES[gIdx][0].toUpperCase()}`); }],
   [() => `Size: ${SIZE_MODES[sizeIdx][0]}`, '#26a69a', cycleSize],
@@ -483,8 +697,9 @@ const fun = [
 fun.forEach(([label, col, fn], i) => {
   const row = (i / 2) | 0, colI = i % 2;
   const x = i === fun.length - 1 ? 0 : (colI ? 0.49 : -0.49);
-  makeButton(funPanel, x, 2.6 - row * 0.33, 0.92, 0.27, col, typeof label === 'function' ? label : () => label, fn);
+  makeButton(funPanel, x, 2.6 - row * ROW, 0.92, BH, col, typeof label === 'function' ? label : () => label, fn);
 });
+function toggleDance() { dancing = !dancing; toast(dancing ? 'DANCE PARTY!' : 'Dance over'); }
 
 function cycleSize() {
   sizeIdx = (sizeIdx + 1) % 3; const s = SIZE_MODES[sizeIdx][1];
@@ -505,7 +720,7 @@ const tv = new THREE.Vector3(), tv2 = new THREE.Vector3(), tq = new THREE.Quater
 function addObj(mesh, r, o = {}) {
   mesh.traverse(m => (m.castShadow = true));
   scene.add(mesh);
-  const ob = { mesh, r, vel: new THREE.Vector3(), held: null, float: !!o.float, bounce: o.bounce ?? 0.55, noRoll: !!o.noRoll };
+  const ob = { mesh, r, vel: new THREE.Vector3(), held: null, float: !!o.float, bounce: o.bounce ?? 0.55, noRoll: !!o.noRoll, fuse: o.fuse ?? null, drive: !!o.drive };
   mesh.userData.obj = ob; objs.push(ob);
   if (objs.length > 220) removeObj(objs[0]);
   return ob;
@@ -532,12 +747,34 @@ function makeThing(kind) {
       part(SPH(0.3, 18), M(pick(BRIGHT), { roughness: 0.2 }), 0, 0, 0, b).scale.set(1, 1.2, 1);
       part(CYL(0.005, 0.005, 0.8, 4), M(0xffffff), 0, -0.75, 0, b);
       return [b, 0.32, { float: true, noRoll: true }]; }
+    case 'bomb': {
+      const b = new THREE.Group();
+      part(SPH(0.25, 18), M(0x222222, { metalness: 0.4, roughness: 0.4 }), 0, 0, 0, b);
+      part(CYL(0.06, 0.06, 0.06, 10), M(0x555555), 0, 0.26, 0, b);
+      part(CYL(0.012, 0.012, 0.12, 5), M(0xccaa77), 0, 0.34, 0, b);
+      b.userData.spark = part(SPH(0.04, 8), GLOW(0xffaa00), 0, 0.41, 0, b);
+      return [b, 0.27, { bounce: 0.3, noRoll: true, fuse: 3 }]; }
+    case 'car': {
+      const c = new THREE.Group(), col = M(pick([0xe53935, 0x1e88e5, 0xfdd835, 0x43a047, 0xff7043]), { roughness: 0.3, metalness: 0.3 });
+      part(BOX(0.45, 0.22, 0.85), col, 0, -0.02, 0, c);
+      part(BOX(0.4, 0.18, 0.42), col, 0, 0.17, 0.05, c);
+      part(BOX(0.38, 0.14, 0.01), M(0x99ccff, { roughness: 0.1 }), 0, 0.17, -0.165, c);
+      for (const x of [-1, 1]) for (const z of [-1, 1]) part(CYL(0.12, 0.12, 0.08, 14), M(0x111111), x * 0.24, -0.13, z * 0.28, c).rotation.z = Math.PI / 2;
+      for (const x of [-1, 1]) part(SPH(0.04, 8), GLOW(0xffffcc), x * 0.15, 0, -0.43, c);
+      return [c, 0.27, { bounce: 0.2, noRoll: true, drive: true }]; }
+    case 'pizza': {
+      const p = new THREE.Group();
+      part(CYL(0.3, 0.3, 0.04, 24), M(0xe0b060), 0, 0, 0, p);
+      part(CYL(0.26, 0.26, 0.045, 24), M(0xd03a1c), 0, 0.003, 0, p);
+      part(CYL(0.24, 0.24, 0.047, 24), M(0xffe08a), 0, 0.005, 0, p);
+      for (let i = 0; i < 7; i++) { const a = i * 0.9, r = i ? 0.15 : 0; part(CYL(0.035, 0.035, 0.05, 10), M(0xa01818), Math.cos(a) * r, 0.007, Math.sin(a) * r, p); }
+      return [p, 0.05, { bounce: 0.15, noRoll: true }]; }
   }
 }
 function headPose(pos, dir) { camera.getWorldPosition(pos); camera.getWorldDirection(dir); }
 function spawn(kind, pos) {
   const [m, r, o] = makeThing(kind);
-  if (!pos) { headPose(tv, tv2); pos = tv.addScaledVector(tv2, 1.4 * rig.scale.x); pos.y = Math.max(pos.y, r); }
+  if (!pos) { headPose(tv, tv2); m.rotation.y = Math.atan2(-tv2.x, -tv2.z); pos = tv.addScaledVector(tv2, 1.4 * rig.scale.x); pos.y = Math.max(pos.y, r); }
   m.position.copy(pos);
   const ob = addObj(m, r, o);
   ob.vel.set(rand(-0.5, 0.5), 2, rand(-0.5, 0.5));
@@ -557,6 +794,10 @@ const flashes = [];
 function boom() {
   headPose(tv, tv2);
   const c = tv.clone().addScaledVector(tv2, 4 * rig.scale.x); c.y = Math.max(0.5, c.y - 1);
+  explodeAt(c, true);
+}
+function explodeAt(c, fromPlayer) {
+  if (!fromPlayer) { const f = feet(); if (!fly && Math.hypot(f.x - c.x, f.z - c.z) < 6) { vy += 6 * rig.scale.x; grounded = false; } }
   for (const ob of objs) {
     if (ob.held) continue;
     const d = tv2.copy(ob.mesh.position).sub(c); const dist = d.length() || 0.1;
@@ -565,7 +806,7 @@ function boom() {
   }
   const fl = part(SPH(1, 20), new THREE.MeshBasicMaterial({ color: 0xffaa00, transparent: true, opacity: 0.9 }), c.x, c.y, c.z, scene);
   fl.castShadow = false; flashes.push({ m: fl, t: 0 });
-  if (!fly) vy += 5 * rig.scale.x;
+  if (fromPlayer && !fly) vy += 5 * rig.scale.x;
   sfx('boom'); toast('BOOM!');
 }
 function clearAll() { while (objs.length) removeObj(objs[0]); toast('All clean!'); }
@@ -597,6 +838,7 @@ addEventListener('keydown', e => {
   keys[e.code] = true;
   if (e.repeat) return;
   const act = { Digit1: () => spawn('ball'), Digit2: () => spawn('box'), Digit3: () => spawn('duck'), Digit4: () => spawn('balloon'),
+    Digit5: () => spawn('bomb'), Digit6: () => spawn('car'), Digit7: () => spawn('pizza'), KeyV: toggleDance,
     KeyB: boom, KeyF: toggleFly, KeyR: randomBody, KeyG: () => { gIdx = (gIdx + 1) % 3; toast(`GRAVITY: ${G_MODES[gIdx][0].toUpperCase()}`); }, KeyT: cycleSize }[e.code];
   if (act) { act(); redrawAll(); }
 });
@@ -753,7 +995,16 @@ renderer.setAnimationLoop(() => {
   // --- object physics ---
   for (let i = objs.length - 1; i >= 0; i--) {
     const o = objs[i], p = o.mesh.position;
+    if (o.fuse !== null) {
+      o.fuse -= dt;
+      const sp = o.mesh.userData.spark; if (sp) sp.scale.setScalar(0.6 + Math.random() * (o.fuse < 1 ? 2.5 : 1));
+      if (o.fuse <= 0) { const c = p.clone(); removeObj(o); explodeAt(c, false); continue; }
+    }
     if (o.held) continue;
+    if (o.drive && p.y < o.r + 0.05) {
+      o.mesh.rotation.y += Math.sin(t * 0.7 + i) * dt * 0.6;
+      const a = o.mesh.rotation.y; o.vel.x -= Math.sin(a) * 9 * dt; o.vel.z -= Math.cos(a) * 9 * dt;
+    }
     if (o.float) { o.vel.y += 1.5 * dt; o.vel.multiplyScalar(Math.pow(0.6, dt)); }
     else o.vel.y -= G * dt;
     if (G === 0 && !o.float) o.vel.multiplyScalar(Math.pow(0.85, dt));
